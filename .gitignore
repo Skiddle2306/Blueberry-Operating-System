@@ -35,6 +35,9 @@ isodir/
 .idea/
 .zed/
 
+# Document Template file
+./docs/Template.md
+
 # OS / file manager files
 
 # Compilation database
