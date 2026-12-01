@@ -34,6 +34,7 @@ isodir/
 .vscode/
 .idea/
 .zed/
+.asm-lsp.toml
 
 # Document Template file
 ./docs/Template.md
