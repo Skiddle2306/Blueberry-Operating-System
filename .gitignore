@@ -37,10 +37,14 @@ isodir/
 .asm-lsp.toml
 
 # Document Template file
-./docs/Template.md
+./docs/TEMPLATE.md
 
 # OS / file manager files
 
 # Compilation database
 
 # Logs
+
+
+#compile flags
+compile_flags.txt

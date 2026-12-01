@@ -55,7 +55,7 @@ Edit `linker.ld` → relink only. Run `make` twice → `Nothing to be done`.
 | `$(dir $@)` | `build/kernel/kernel/` | Folder of the target (for `mkdir -p`) |
 | `:=` | `CC := i686-elf-gcc` | Assign once, immediately |
 | `?=` | `ARCH ?= i386` | Assign only if not already set, so `make ARCH=x86_64` can override it |
-| `$(wildcard …)` | `$(wildcard kernel/kernel/*.c)` | List matching files |
+| `$(shell find …)` | `$(shell find kernel/kernel kernel/arch/i386 -name '*.c')` | List matching files in all subfolders, so new folders need no Makefile change |
 | `$(patsubst …)` | `%.c` → `$(BUILD)/%.o` | Turn source paths into object paths |
 | `.PHONY` | `all iso run debug gdb clean` | Targets that are commands, not files |
 | `.DELETE_ON_ERROR` | — | If a recipe fails, delete its half-built target |
@@ -82,10 +82,12 @@ kernel/
   arch/i386/              ALL CPU-specific code lives here
     boot.asm              Multiboot header, stack, _start
     linker.ld             memory layout of the kernel
-  kernel/                 architecture-independent kernel code
+  kernel/                 architecture-independent kernel code (all subfolders are built)
     kernel.c              kernel_main
-  include/kernel/         kernel headers (-Ikernel/include) — empty for now
+    drivers/              device drivers (vga.c, …)
+    include/kernel/       kernel headers (-Ikernel/kernel/include → #include <kernel/vga.h>)
 Scripts/debug.gdb         GDB startup script (see 00-debugging.md)
+compile_flags.txt         same flags for the editor's clangd (include path, freestanding, i686 target)
 docs/                     one doc per milestone
 build/                    generated — gitignored
 ```
@@ -116,7 +118,7 @@ File: `Makefile`
 | `-O2` | Optimize. It makes GDB stepping jumpier; switch to `-O0` temporarily if that gets confusing. |
 | `-g` | Debug info (DWARF), which lets GDB show C source lines and variables |
 | `-Wall -Wextra` | Extra warnings. In a kernel, a warning is often a real bug. |
-| `-Ikernel/include` | Lets us write `#include <kernel/tty.h>` |
+| `-Ikernel/kernel/include` | Lets us write `#include <kernel/vga.h>` |
 | `-MMD -MP` | Writes a `.d` file per object listing the headers it included, so editing a header rebuilds its users. `-MP` avoids errors when a header is deleted. |
 
 **Assembler (`ASFLAGS`)**

@@ -19,19 +19,25 @@ KERNEL   := $(BUILD)/blueberry.kernel
 ISO      := $(BUILD)/blueberry.iso
 ISODIR   := $(BUILD)/isodir
 
+# Generic (arch-independent) kernel code: kernel.c, drivers/, include/
+KERNDIR  := kernel/kernel
+INCDIR   := $(KERNDIR)/include
 ARCHDIR  := kernel/arch/$(ARCH)
 LDSCRIPT := $(ARCHDIR)/linker.ld
 
 # ---------- Flags ----------
+# -I$(INCDIR): lets any file write #include <kernel/vga.h>
 CFLAGS   := -std=gnu11 -ffreestanding -O2 -g -Wall -Wextra \
-            -Ikernel/include -MMD -MP
+            -I$(INCDIR) -MMD -MP
 ASFLAGS  := -f elf32 -g -F dwarf
 LDFLAGS  := -T $(LDSCRIPT) -nostdlib
 LDLIBS   := -lgcc
 
 # ---------- Sources → objects ----------
-C_SRCS   := $(wildcard kernel/kernel/*.c $(ARCHDIR)/*.c)
-ASM_SRCS := $(wildcard $(ARCHDIR)/*.asm)
+# find searches subfolders too, so new folders (drivers/, mm/, ...) are picked
+# up automatically. Only the current ARCH's folder is searched for arch code.
+C_SRCS   := $(shell find $(KERNDIR) $(ARCHDIR) -name '*.c')
+ASM_SRCS := $(shell find $(ARCHDIR) -name '*.asm')
 
 # kernel/arch/i386/boot.asm  →  build/kernel/arch/i386/boot.o
 OBJS     := $(patsubst %.asm,$(BUILD)/%.o,$(ASM_SRCS)) \
