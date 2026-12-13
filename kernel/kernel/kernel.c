@@ -11,6 +11,9 @@ void kernel_main(uint32_t magic, uint32_t mbi_addr){
     }else {
         vga_write("COM1 Failure");
     }
+    vga_write("hello\n");
+    
+    vga_write("hello Again");
     while(1){
         __asm__ volatile ("hlt");
     }
