@@ -26,9 +26,9 @@ ARCHDIR  := kernel/arch/$(ARCH)
 LDSCRIPT := $(ARCHDIR)/linker.ld
 
 # ---------- Flags ----------
-# -I$(INCDIR): lets any file write #include <kernel/vga.h>
+# -I$(INCDIR): lets any file write #include <kernel/vga.h> 
 CFLAGS   := -std=gnu11 -ffreestanding -O2 -g -Wall -Wextra \
-            -I$(INCDIR) -MMD -MP
+            -I$(INCDIR) -I$(ARCHDIR) -MMD -MP
 ASFLAGS  := -f elf32 -g -F dwarf
 LDFLAGS  := -T $(LDSCRIPT) -nostdlib
 LDLIBS   := -lgcc
